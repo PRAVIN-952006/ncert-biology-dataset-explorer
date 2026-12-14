@@ -1,0 +1,8 @@
+# Keep dataset PDFs and virtual environments out of Git
+NCERT_RAG_DATA/
+*.pdf
+.venv/
+.venv_rag/
+__pycache__/
+*.pyc
+.DS_Store
