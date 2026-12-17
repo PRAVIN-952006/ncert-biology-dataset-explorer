@@ -1,18 +1,12 @@
-# NCERT Biology Dataset Explorer (`ncert-bio-v1`)
+# NCERT Biology Dataset Explorer & Passage Cleaner
 
-Python verification and exploration script for **RAG Under Pressure — Task 02**.
+Python utilities for OpenCode '26 **RAGUnderPressure** (Tasks 02 & 03).
 
-## What It Checks
+## Requirements
 
-1. Counts PDFs and physical pages for **Class 11**, **Class 12**, and the full corpus using **PyMuPDF** (`pymupdf`).
-2. Compares each PDF's physical page count against `data/manifest.json`.
-3. Validates `data/pages.jsonl` to confirm every document has continuous physical pages `1..N`, with zero duplicate Page IDs, zero missing positions, zero duplicate positions, and zero unexpected positions.
-4. Gracefully handles and reports missing PDFs (including empty-folder tests) without crashing.
-5. Optionally inspects specific Page IDs (`--inspect`) to trace a Page ID directly back to its PDF file, chapter, physical page number, and opening text lines.
-
-## Setup
-
-Requires Python 3.12+.
+- Python 3.12+ (tested on Python 3.14.11)
+- Task 02 (`explore_dataset.py`): `pymupdf`
+- Task 03 (`clean_passages.py`): Python standard library only (zero external dependencies)
 
 ```bash
 python3 -m venv .venv
@@ -20,9 +14,7 @@ source .venv/bin/activate
 pip install pymupdf
 ```
 
-## Usage
-
-Pass your local paths to the public metadata files (`manifest.json`, `pages.jsonl`) and your local `NCERT_RAG_DATA` folder:
+## Task 02 — Explore the NCERT Biology Dataset
 
 ```bash
 python3 explore_dataset.py \
@@ -31,26 +23,28 @@ python3 explore_dataset.py \
   --pdf-dir /path/to/NCERT_RAG_DATA
 ```
 
-### Inspecting Specific Page IDs
+## Task 03 — Clean and Segment Baseline Passages
+
+1. Generate and validate the unchanged baseline from the `RAGUnderPressure` repository:
 
 ```bash
-python3 explore_dataset.py \
-  --manifest /path/to/RAGUnderPressure/data/manifest.json \
-  --pages /path/to/RAGUnderPressure/data/pages.jsonl \
-  --pdf-dir /path/to/NCERT_RAG_DATA \
-  --inspect ncert-bio-v1-C11-BIO-CH06-kebo106-P0002 ncert-bio-v1-C12-BIO-CH13-lebo113-P0002
+cd /path/to/RAGUnderPressure
+python scripts/extract_pages.py --dataset-root /path/to/NCERT_RAG_DATA --output generated/task03-baseline.jsonl
+python scripts/validate_retrieval.py --passages generated/task03-baseline.jsonl
 ```
 
-### Testing Missing-File Handling (Empty Folder)
+2. Run `clean_passages.py` to remove repeated reprint footers and running headers, collapse consecutive duplicate faux-bold lines, repair broken hyphenation and mid-sentence line wraps, and split multi-section pages at numbered headings while preserving official `document_id` and `source_page_ids`:
 
 ```bash
-mkdir -p /tmp/empty_ncert_test
-python3 explore_dataset.py \
-  --manifest /path/to/RAGUnderPressure/data/manifest.json \
-  --pages /path/to/RAGUnderPressure/data/pages.jsonl \
-  --pdf-dir /tmp/empty_ncert_test
+python /path/to/ncert-biology-dataset-explorer/clean_passages.py \
+  --input generated/task03-baseline.jsonl \
+  --output generated/task03-improved.jsonl
 ```
 
-## Note on Dataset Files
+3. Validate the improved passages:
 
-In accordance with the repository guidelines, no NCERT PDFs or full textbook contents are committed to this repository.
+```bash
+python scripts/validate_retrieval.py --passages generated/task03-improved.jsonl
+```
+
+Keep PDFs, screenshots, and generated JSONL files out of Git.
