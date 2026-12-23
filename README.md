@@ -1,12 +1,13 @@
-# NCERT Biology Dataset Explorer & Passage Cleaner
+# NCERT Biology Dataset Explorer, Passage Cleaner & TF-IDF Search
 
-Python utilities for OpenCode '26 **RAGUnderPressure** (Tasks 02 & 03).
+Python utilities for OpenCode '26 **RAGUnderPressure** (Tasks 02, 03 & 04).
 
 ## Requirements
 
-- Python 3.12+ (tested on Python 3.14.11)
+- Python 3.12+ (tested on Python 3.13 / 3.14)
 - Task 02 (`explore_dataset.py`): `pymupdf`
 - Task 03 (`clean_passages.py`): Python standard library only (zero external dependencies)
+- Task 04 (`tfidf_search.py`): Python standard library only (zero external dependencies)
 
 ```bash
 python3 -m venv .venv
@@ -47,4 +48,43 @@ python /path/to/ncert-biology-dataset-explorer/clean_passages.py \
 python scripts/validate_retrieval.py --passages generated/task03-improved.jsonl
 ```
 
-Keep PDFs, screenshots, and generated JSONL files out of Git.
+## Task 04 — Build the Librarian (TF-IDF + Cosine Similarity Search)
+
+1. Verify on the practice collection (`K = 1`):
+
+```bash
+cd /path/to/RAGUnderPressure
+python3 /path/to/ncert-biology-dataset-explorer/tfidf_search.py \
+  --passages examples/retrieval/passages-valid.jsonl \
+  --queries examples/retrieval/queries.jsonl \
+  --k 1 \
+  --output generated/task04-practice-results.jsonl
+python3 scripts/validate_retrieval.py \
+  --passages examples/retrieval/passages-valid.jsonl \
+  --results generated/task04-practice-results.jsonl
+```
+
+2. Run on the full NCERT Biology passage collection (`generated/task03-improved.jsonl`, `K = 3`) and validate:
+
+```bash
+cd /path/to/RAGUnderPressure
+python3 /path/to/ncert-biology-dataset-explorer/tfidf_search.py \
+  --passages generated/task03-improved.jsonl \
+  --queries generated/task04-queries.jsonl \
+  --k 3 \
+  --output generated/task04-results.jsonl
+python3 scripts/validate_retrieval.py \
+  --passages generated/task03-improved.jsonl \
+  --results generated/task04-results.jsonl
+```
+
+3. Ad-hoc single query mode:
+
+```bash
+python3 /path/to/ncert-biology-dataset-explorer/tfidf_search.py \
+  --passages generated/task03-improved.jsonl \
+  --query "What is the function of mitochondria in eukaryotic cells?" \
+  --k 3
+```
+
+Keep PDFs, screenshots, indexes, and generated JSONL files out of Git.
